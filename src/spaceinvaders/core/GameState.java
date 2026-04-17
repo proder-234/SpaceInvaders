@@ -64,7 +64,7 @@ public class GameState {
     private volatile Image invaderImage;
     private volatile Image bulletImage;
     private volatile boolean scoreSubmitted = false;
-    private final Random random = new Random();
+    private final Random random = new Random();    
     private final HighScoreManager highScoreManager = new HighScoreManager();
 
     public enum Difficulty {
@@ -163,7 +163,9 @@ public class GameState {
     public HighScoreManager getHighScoreManager() { return highScoreManager; }
     public int getHighScore() { return highScoreManager.getHighScore(); }
 
-    public void loseLife()      { lives.decrementAndGet(); }
+    public void loseLife() { 
+            if (livesEnabled) lives.decrementAndGet(); 
+    }    
     public void restartGame()   { reset(); startGame(); }
 
     public void reset() {
@@ -187,4 +189,23 @@ public class GameState {
             rwLock.writeLock().unlock();
         }
     }
+
+    // Difficulty / style / toggles
+    public Difficulty getDifficulty()              { return difficulty; }
+    public void       setDifficulty(Difficulty d)  { difficulty = d; }
+    public void cycleDifficultyUp()   { Difficulty[] v = Difficulty.values(); difficulty = v[(difficulty.ordinal()+1)%v.length]; }
+    public void cycleDifficultyDown() { Difficulty[] v = Difficulty.values(); difficulty = v[(difficulty.ordinal()-1+v.length)%v.length]; }
+
+    public BulletStyle getBulletStyle()              { return bulletStyle; }
+    public void        setBulletStyle(BulletStyle s) { bulletStyle = s; }
+
+    public boolean isWavesEnabled()               { return wavesEnabled; }
+    public void    setWavesEnabled(boolean e)     { wavesEnabled = e; }
+    public boolean isEnemyFireEnabled()           { return enemyFireEnabled; }
+    public void    setEnemyFireEnabled(boolean e) { enemyFireEnabled = e; }
+    public boolean isLivesEnabled()               { return livesEnabled; }
+    public void    setLivesEnabled(boolean e)     { livesEnabled = e; }
+    public boolean isPowerUpDropsEnabled()                 { return powerUpDropsEnabled; }
+    public void    setPowerUpDropsEnabled(boolean enabled) { powerUpDropsEnabled = enabled; }
+    public boolean isScoreSubmitted()             { return scoreSubmitted; }
 }
