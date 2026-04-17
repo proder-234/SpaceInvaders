@@ -208,4 +208,6 @@ public class GameState {
     public boolean isPowerUpDropsEnabled()                 { return powerUpDropsEnabled; }
     public void    setPowerUpDropsEnabled(boolean enabled) { powerUpDropsEnabled = enabled; }
     public boolean isScoreSubmitted()             { return scoreSubmitted; }
+    public void    activateRapidFire(long durationMs) { rapidFireEndTime = System.currentTimeMillis() + durationMs; }
+
 }
