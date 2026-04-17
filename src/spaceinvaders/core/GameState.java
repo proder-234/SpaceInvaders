@@ -6,6 +6,7 @@ import spaceinvaders.entities.*;
 import spaceinvaders.util.HighScoreManager;
 
 import java.awt.*;
+import java.io.IOException;
 import java.util.*;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -13,6 +14,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
+
+import javax.imageio.ImageIO;
 
 public class GameState {
 
@@ -37,6 +40,10 @@ public class GameState {
     private volatile Screen screen = Screen.TITLE;
     private volatile GameMode mode = GameMode.CLUSTERS;
     private volatile Runnable onModeChanged = null;
+
+    private static final String SHOOTER_CLASSIC_PATH  = "/spaceinvaders/resources/Images/ShooterImage.png";
+    private static final String SHOOTER_CLUSTERS_PATH = "/spaceinvaders/resources/Images/Shooter3.jpg";
+    private static final String INVADER_DEFAULT_PATH  = "/spaceinvaders/resources/Images/InvaderImage.png";
 
     private final AtomicInteger score = new AtomicInteger(0);
     private final AtomicInteger lives = new AtomicInteger(3);
@@ -250,6 +257,62 @@ public class GameState {
             scoreSubmitted = true;
             int finalScore = score.get();
             new Thread(() -> highScoreManager.submit(finalScore), "Score-Persistence-Thread").start();
+        }
+    }
+
+    // ── Mode (Classic vs Clusters) ────────────────────────────────────────────
+    /**
+     * Sets the game mode and applies its dependent feature flags atomically.
+     *
+     * CLASSIC: waves off, lives off, enemy fire off, no power-up drops.
+     * CLUSTERS: waves on, lives on, enemy fire on, power-up drops on.
+     */
+    public void setMode(GameMode m) {
+        if (m == null || m == mode) return;
+        mode = m;
+        if (m == GameMode.CLASSIC) {
+            wavesEnabled     = false;
+            livesEnabled     = false;
+            enemyFireEnabled = false;
+            setPowerUpDropsEnabled(false);
+            List<EnemyBullet> eb = enemyBullets;
+            synchronized (eb) { eb.clear(); }
+            applyVisualDefaultsForMode(GameMode.CLASSIC);
+        } else {
+            wavesEnabled     = true;
+            livesEnabled     = true;
+            enemyFireEnabled = true;
+            setPowerUpDropsEnabled(true);
+            applyVisualDefaultsForMode(GameMode.CLUSTERS);
+        }
+        Runnable cb = onModeChanged;
+        if (cb != null) cb.run();
+    }
+
+
+    private void applyVisualDefaultsForMode(GameMode m) {
+        if (m == GameMode.CLASSIC) {
+            Image classicShooter = loadBundledImage(SHOOTER_CLASSIC_PATH);
+            Image defaultInvader = loadBundledImage(INVADER_DEFAULT_PATH);
+            if (classicShooter != null) shooterImage = classicShooter;
+            if (defaultInvader != null) invaderImage = defaultInvader;
+            useInvaderImage = true;
+            return;
+        }
+        Image clusterShooter = loadBundledImage(SHOOTER_CLUSTERS_PATH);
+        Image defaultInvader = loadBundledImage(INVADER_DEFAULT_PATH);
+        if (clusterShooter != null) shooterImage = clusterShooter;
+        if (defaultInvader != null) invaderImage = defaultInvader;
+        useInvaderImage = false;
+    }
+
+    private Image loadBundledImage(String path) {
+        try {
+            java.net.URL url = GameState.class.getResource(path);
+            if (url == null) return null;
+            return ImageIO.read(url);
+        } catch (IOException ignored) {
+            return null;
         }
     }
 
