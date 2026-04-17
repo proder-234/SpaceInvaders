@@ -1,4 +1,4 @@
-package spaceinvaders;
+package spaceinvaders.core;
 
 import spaceinvaders.entities.Bullet;
 import spaceinvaders.entities.Invader;

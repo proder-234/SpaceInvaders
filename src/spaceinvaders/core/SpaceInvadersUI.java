@@ -1,7 +1,8 @@
-package spaceinvaders;
+package spaceinvaders.core;
 
 import spaceinvaders.entities.Bullet;
 import spaceinvaders.entities.Invader;
+import spaceinvaders.ImageSelection;
 
 import java.awt.*;
 import java.awt.event.*;
