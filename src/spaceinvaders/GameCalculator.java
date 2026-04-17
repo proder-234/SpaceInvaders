@@ -1,7 +1,7 @@
 package spaceinvaders;
 
-import spaceinvaders.characters.Bullet;
-import spaceinvaders.characters.Invader;
+import spaceinvaders.entities.Bullet;
+import spaceinvaders.entities.Invader;
 
 import java.awt.*;
 import java.util.Iterator;
