@@ -316,6 +316,17 @@ public class GameState {
         }
     }
 
+
+    // ── Images ────────────────────────────────────────────────────────────────
+    public Image   getShooterImage()               { return shooterImage; }
+    public void    setShooterImage(Image img)      { shooterImage = img; }
+    public Image   getInvaderImage()               { return invaderImage; }
+    public void    setInvaderImage(Image img)      { invaderImage = img; }
+    public Image   getBulletImage()                { return bulletImage; }
+    public void    setBulletImage(Image img)       { bulletImage = img; }
+    public boolean isUseInvaderImage()             { return useInvaderImage; }
+    public void    setUseInvaderImage(boolean v)   { useInvaderImage = v; }
+
     public void setOnModeChanged(Runnable r) { onModeChanged = r; }
 
 }
