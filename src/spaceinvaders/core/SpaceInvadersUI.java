@@ -16,7 +16,6 @@ public class SpaceInvadersUI extends JPanel implements KeyListener {
     public ArrayList<Invader> invaders;
     public ArrayList<Bullet> bullets;
     public Random random;
-    public boolean moveLeft, moveRight;
     private final ListenerActions listenerActions;
     public final ImageSelection imageSelection;
     private final PaintingActions paintingActions;
@@ -25,6 +24,7 @@ public class SpaceInvadersUI extends JPanel implements KeyListener {
     private int shooter_X_Coordinate = 200;
     private GameCalculator gameCalculator;
     public static int breakpointcounter = 0;
+    private GameState gameState;
 
     // Constructor
     public SpaceInvadersUI() {
@@ -33,8 +33,7 @@ public class SpaceInvadersUI extends JPanel implements KeyListener {
         invaders = new ArrayList<>(); // Need to describe what ArrayList<> is.
         bullets = new ArrayList<>();
         random = new Random();
-        moveLeft = false;
-        moveRight = false;
+        gameState = new GameState();
         listenerActions = new ListenerActions();
         imageSelection = new ImageSelection();
         paintingActions = new PaintingActions();
@@ -56,12 +55,11 @@ public class SpaceInvadersUI extends JPanel implements KeyListener {
 
     @Override
     public void keyPressed(KeyEvent e) {
-        listenerActions.keyPressed(e, this);
+        listenerActions.keyPressed(e, gameState); 
     }
-
     @Override
     public void keyReleased(KeyEvent e) {
-        listenerActions.keyReleased(e, this);
+        listenerActions.keyReleased(e, gameState);
     }
 
     @Override
@@ -102,6 +100,10 @@ public class SpaceInvadersUI extends JPanel implements KeyListener {
     public void setShooter_X_Coordinate(int shooter_X) {
         shooter_X_Coordinate = shooter_X;
     }
+
+    public GameState getGameState() {
+            return gameState;
+        }
 
     /**
      * Gracefully shuts down the game calculator thread and stops the repaint timer.
