@@ -208,8 +208,42 @@ public class GameState {
     public boolean isPowerUpDropsEnabled()                 { return powerUpDropsEnabled; }
     public void    setPowerUpDropsEnabled(boolean enabled) { powerUpDropsEnabled = enabled; }
     public boolean isScoreSubmitted()             { return scoreSubmitted; }
-    public void    activateRapidFire(long durationMs) { rapidFireEndTime = System.currentTimeMillis() + durationMs; }
-     // Score submission
+    // Rapid fire
+    public boolean isRapidFireActive()               { return System.currentTimeMillis() < rapidFireEndTime; }
+    public void    activateRapidFire(long durationMs){ rapidFireEndTime = System.currentTimeMillis() + durationMs; }
+
+    // Screen shake
+    public boolean isScreenShakeEnabled()              { return screenShakeEnabled; }
+    public void    setScreenShakeEnabled(boolean e)    { screenShakeEnabled = e; }
+    public void    triggerScreenShake(long durationMs) { screenShakeEndTime.set(System.currentTimeMillis() + durationMs); }
+    public boolean isScreenShaking()                   { return System.currentTimeMillis() < screenShakeEndTime.get(); }
+    public long    getScreenShakeEndTime()             { return screenShakeEndTime.get(); }
+    public void    stopScreenShake()                   { screenShakeEndTime.set(0); }
+
+    // Wave announcement
+    public long getWaveAnnouncementStartTime() { return waveAnnouncementStartTime; }
+    public int  getAnnouncedWave()             { return announcedWave; }
+    public void triggerWaveAnnouncement(int w) { announcedWave = w; waveAnnouncementStartTime = System.currentTimeMillis(); }
+    public void clearWaveAnnouncement()        { waveAnnouncementStartTime = 0; }
+
+    // Power-up type toggles
+    public boolean isPowerUpTypeEnabled(spaceinvaders.entities.PowerUp.PowerUpType type) {
+        if (type == null) return false;
+        switch (type) {
+            case RAPID_FIRE:    return powerUpRapidFireEnabled;
+            case EXTRA_LIFE:    return powerUpExtraLifeEnabled;
+            case SHIELD_REPAIR: return powerUpShieldRepairEnabled;
+            default:            return true;
+        }
+    }
+    public void setPowerUpTypeEnabled(spaceinvaders.entities.PowerUp.PowerUpType type, boolean enabled) {
+        if (type == null) return;
+        switch (type) {
+            case RAPID_FIRE:    powerUpRapidFireEnabled    = enabled; break;
+            case EXTRA_LIFE:    powerUpExtraLifeEnabled    = enabled; break;
+            case SHIELD_REPAIR: powerUpShieldRepairEnabled = enabled; break;
+        }
+    }     // Score submission
     public void submitFinalScore() {
         if (mode == GameMode.CLASSIC) return;
         if (!scoreSubmitted) {
@@ -218,4 +252,7 @@ public class GameState {
             new Thread(() -> highScoreManager.submit(finalScore), "Score-Persistence-Thread").start();
         }
     }
+
+    public void setOnModeChanged(Runnable r) { onModeChanged = r; }
+
 }
