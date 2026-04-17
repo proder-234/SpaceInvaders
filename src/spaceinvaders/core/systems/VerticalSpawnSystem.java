@@ -6,18 +6,30 @@ import spaceinvaders.entities.Shield;
 
 import java.util.List;
 
+/**
+ * VerticalSpawnSystem — Classic mode spawner.
+ *
+ * Each tick there is a small random chance to spawn one invader at a random
+ * X position at y=0. They fall straight down under InvaderMovementSystem
+ * (which switches to vertical-fall mode when waves are disabled).
+ *
+ * Also lazily spawns shields on the first tick if none exist and power-up
+ * drops are enabled, mirroring the shield setup that WaveSpawnSystem does
+ * for Clusters on wave 1.
+ */
 public final class VerticalSpawnSystem implements ActorSystem {
 
-    private static final int INVADER_SIZE      = 48;
-    private static final int SPAWN_CHANCE      = 2;
-    private static final int SPAWN_DENOMINATOR = 100;
-    private static final int SHIELD_COUNT      = 4;
-    private static final int SHIELD_WIDTH      = 60;
-    private static final int SHIELD_HEIGHT     = 20;
+    private static final int INVADER_SIZE     = 48;
+    private static final int SPAWN_CHANCE     = 2;
+    private static final int SPAWN_DENOMINATOR= 100;
+    private static final int SHIELD_COUNT     = 4;
+    private static final int SHIELD_WIDTH     = 60;
+    private static final int SHIELD_HEIGHT    = 20;
 
     @Override
     public void update(GameState state) {
         if (state.isWavesEnabled()) return;
+
         ensureShields(state);
 
         double mult = state.getDifficulty().getEnemyFireMult();

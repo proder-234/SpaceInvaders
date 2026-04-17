@@ -15,11 +15,12 @@ public final class EnemyFireSystem implements ActorSystem {
     @Override
     public void update(GameState state) {
         if (!state.isEnemyFireEnabled()) return;
+
         List<Invader> invaders = state.getInvaders();
         if (invaders.isEmpty()) return;
 
         int diff = getDifficultyLevel(state);
-        int fireChance  = (int) ((BASE_ENEMY_FIRE_CHANCE  + (diff - 1)) * state.getDifficulty().getEnemyFireMult());
+        int fireChance  = (int) ((BASE_ENEMY_FIRE_CHANCE + (diff - 1)) * state.getDifficulty().getEnemyFireMult());
         int bulletSpeed = (int) Math.max(2, (BASE_ENEMY_BULLET_SPEED + (diff - 1)) * state.getDifficulty().getEnemySpeedMult());
 
         List<EnemyBullet> toAdd = null;

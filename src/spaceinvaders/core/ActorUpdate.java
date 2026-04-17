@@ -35,7 +35,7 @@ public class ActorUpdate extends Thread {
         setPriority(Thread.NORM_PRIORITY - 1);
 
         PlayerBullet  playerBullets = state.getPlayerBulletSystem();
-        InvaderBullet invaderBullet = state.getInvaderBulletSystem();
+        Invader invaderBullet = state.getInvaderBulletSystem();
         EnemyBullet   enemyBullet  = state.getEnemyBulletSystem();
         PowerUp       powerUps     = state.getPowerUpSystem();
 

@@ -5,6 +5,7 @@ import spaceinvaders.entities.Shield;
 import java.util.Comparator;
 import java.util.List;
 
+
 public class UIEvent extends Thread {
 
     private static final int SHIELD_COUNT  = 4;
@@ -34,23 +35,31 @@ public class UIEvent extends Thread {
     }
 
     private void advanceExplosions() {
-        state.getExplosions().removeIf(ex -> { ex.advance(); return ex.isFinished(); });
+        state.getExplosions().removeIf(ex -> {
+            ex.advance();
+            return ex.isFinished();
+        });
     }
 
     private void handleScreenShake() {
         if (state.isScreenShakeEnabled() && state.isScreenShaking()) {
-            if (System.currentTimeMillis() > state.getScreenShakeEndTime()) state.stopScreenShake();
+            if (System.currentTimeMillis() > state.getScreenShakeEndTime()) {
+                state.stopScreenShake();
+            }
         }
     }
 
     private void handleWaveAnnouncement() {
         long start = state.getWaveAnnouncementStartTime();
-        if (start > 0 && System.currentTimeMillis() - start > 2000) state.clearWaveAnnouncement();
+        if (start > 0 && System.currentTimeMillis() - start > 2000) {
+            state.clearWaveAnnouncement();
+        }
     }
 
     private void relayoutShieldsIfNeeded() {
         int currentWidth = state.getPanelWidth();
         if (currentWidth == lastShieldLayoutWidth) return;
+
         List<Shield> shields = state.getShields();
         synchronized (shields) {
             if (!shields.isEmpty()) {

@@ -6,6 +6,12 @@ import spaceinvaders.entities.Invader;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * InvaderMovementSystem — dual-mode movement.
+ *
+ * WAVES ON  (default / Clusters): grid marches horizontally, drops on edge.
+ * WAVES OFF (Classic): each invader falls straight down independently.
+ */
 public final class InvaderMovementSystem implements ActorSystem {
 
     private static final int DROP_STEP     = 20;

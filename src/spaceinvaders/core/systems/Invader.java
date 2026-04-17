@@ -1,7 +1,6 @@
 package spaceinvaders.core.systems;
 
 import spaceinvaders.core.GameState;
-import spaceinvaders.entities.Invader;
 import spaceinvaders.entities.Shield;
 
 import java.awt.Rectangle;
@@ -9,19 +8,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * InvaderBullet — unified owner of every behaviour involving the invader fleet.
+ * Invader — unified owner of every behaviour involving the invader fleet.
  *
  * Concerns consolidated here (all previously touching {@code state.getInvaders()}):
  *
  *   1. Fleet movement — dual-mode: grid march (Clusters) or straight-down fall (Classic).
- *      Entry point: {@link #update(GameState)}   — ActorUpdate-Thread (~50 Hz).
+ *      Entry point: {@link #update(GameState)}  — ActorUpdate-Thread (~50 Hz).
  *
- *   2. Invader vs Shooter collision — removes touching invaders, no life penalty
- *      (matching original behaviour; the life is lost when the invader reaches the bottom).
- *      Entry point: {@link #check(GameState)}    — EntityCollision-Thread (~60 Hz).
+ *   2. Invader vs Shooter collision — removes invaders that touch the shooter.
+ *      Entry point: {@link #check(GameState)}   — EntityCollision-Thread (~60 Hz).
  *
  *   3. Invader vs Shield collision — instantly destroys any shield an invader overlaps.
- *      Entry point: {@link #shieldHandler()}     — StructureCollision-Thread (~30 Hz),
+ *      Entry point: {@link #shieldHandler()}    — StructureCollision-Thread (~30 Hz),
  *      exposed as a standalone {@link CollisionHandler} adapter so the thread can
  *      register it independently of the vs-shooter pass.
  *
@@ -31,12 +29,16 @@ import java.util.List;
  * or creating a brand-new {@link CollisionHandler} / {@link ActorSystem} — neither
  * path requires modifying the thread classes themselves.
  *
+ * Note: {@code spaceinvaders.entities.Invader} (the data entity) is referenced
+ * fully-qualified throughout to avoid a name clash with this system class.
+ *
  * Threading notes:
  *   Each entry point is called from exactly one thread, so the per-entry-point
- *   scratch fields ({@link RectPool} instances) are effectively thread-confined
- *   and need no additional synchronization.
+ *   {@link RectPool} scratch fields are effectively thread-confined and need no
+ *   additional synchronization beyond the existing Invaderonized} blocks
+ *   on the shared shields list.
  */
-public final class InvaderBullet implements ActorSystem, CollisionHandler {
+public final class Invader implements ActorSystem, CollisionHandler {
 
     // ── Movement tunables ─────────────────────────────────────────────────────
     /** Pixels the fleet drops vertically each time it hits a wall (Clusters). */
@@ -55,7 +57,7 @@ public final class InvaderBullet implements ActorSystem, CollisionHandler {
 
     @Override
     public void update(GameState state) {
-        List<Invader> current = state.getInvaders();
+        List<spaceinvaders.entities.Invader> current = state.getInvaders();
         if (current.isEmpty()) return;
         if (state.isWavesEnabled()) updateFleetMarch(state, current);
         else                        updateVerticalFall(state, current);
@@ -67,7 +69,7 @@ public final class InvaderBullet implements ActorSystem, CollisionHandler {
      * drops by {@link #DROP_STEP} pixels. Invaders that cross the bottom of the
      * panel cost the player a life and are removed.
      */
-    private void updateFleetMarch(GameState state, List<Invader> current) {
+    private void updateFleetMarch(GameState state, List<spaceinvaders.entities.Invader> current) {
         final int dir    = state.getInvaderDirection();
         final int hSpeed = (int) Math.max(1,
                 (1 + state.getWave() / 2.0) * state.getDifficulty().getInvaderSpeedMult());
@@ -76,7 +78,7 @@ public final class InvaderBullet implements ActorSystem, CollisionHandler {
 
         // Pass 1: edge detection — cheap, short-circuits on first hit.
         boolean shouldReverse = false;
-        for (Invader inv : current) {
+        for (spaceinvaders.entities.Invader inv : current) {
             int nextX = inv.getX() + hSpeed * dir;
             if (nextX <= 0 || nextX + inv.getSize() >= panelW) {
                 shouldReverse = true;
@@ -85,10 +87,10 @@ public final class InvaderBullet implements ActorSystem, CollisionHandler {
         }
 
         // Pass 2: move + bottom-prune in a single traversal.
-        List<Invader> toRemove = null;
+        List<spaceinvaders.entities.Invader> toRemove = null;
         if (shouldReverse) {
             state.flipInvaderDirection();
-            for (Invader inv : current) {
+            for (spaceinvaders.entities.Invader inv : current) {
                 inv.setY(inv.getY() + DROP_STEP);
                 if (inv.getY() + inv.getSize() > panelH) {
                     if (toRemove == null) toRemove = new ArrayList<>(2);
@@ -98,7 +100,7 @@ public final class InvaderBullet implements ActorSystem, CollisionHandler {
             }
         } else {
             int dx = hSpeed * dir;
-            for (Invader inv : current) {
+            for (spaceinvaders.entities.Invader inv : current) {
                 inv.setX(inv.getX() + dx);
                 if (inv.getY() + inv.getSize() > panelH) {
                     if (toRemove == null) toRemove = new ArrayList<>(2);
@@ -115,13 +117,13 @@ public final class InvaderBullet implements ActorSystem, CollisionHandler {
      * fixed vertical speed scaled by difficulty. No horizontal motion, no fleet
      * direction, no edge detection — matches the original project's behaviour.
      */
-    private void updateVerticalFall(GameState state, List<Invader> current) {
+    private void updateVerticalFall(GameState state, List<spaceinvaders.entities.Invader> current) {
         final int vSpeed = (int) Math.max(1,
                 VERTICAL_FALL * state.getDifficulty().getInvaderSpeedMult());
         final int panelH = state.getPanelHeight();
 
-        List<Invader> toRemove = null;
-        for (Invader inv : current) {
+        List<spaceinvaders.entities.Invader> toRemove = null;
+        for (spaceinvaders.entities.Invader inv : current) {
             inv.setY(inv.getY() + vSpeed);
             if (inv.getY() + inv.getSize() > panelH) {
                 if (toRemove == null) toRemove = new ArrayList<>(2);
@@ -138,9 +140,9 @@ public final class InvaderBullet implements ActorSystem, CollisionHandler {
     // =========================================================================
 
     /**
-     * Default {@link CollisionHandler} wires up the vs-shooter pass.
-     * The vs-shield pass is exposed separately via {@link #shieldHandler()} so
-     * it can be registered on a different thread at a different rate.
+     * Default {@link CollisionHandler} entry point — wires up the vs-shooter pass.
+     * The vs-shield pass is exposed separately via {@link #shieldHandler()} so it
+     * can be registered on a different thread at a different rate.
      */
     @Override
     public void check(GameState state) {
@@ -157,8 +159,8 @@ public final class InvaderBullet implements ActorSystem, CollisionHandler {
                 state.getShooterWidth(),
                 state.getShooterHeight());
 
-        ArrayList<Invader> toRemove = null;
-        for (Invader inv : state.getInvaders()) {
+        ArrayList<spaceinvaders.entities.Invader> toRemove = null;
+        for (spaceinvaders.entities.Invader inv : state.getInvaders()) {
             int sz = inv.getSize();
             Rectangle ir = shooterPool.b(inv.getX(), inv.getY(), sz, sz);
             if (shooterRect.intersects(ir)) {
@@ -176,8 +178,8 @@ public final class InvaderBullet implements ActorSystem, CollisionHandler {
 
     /** Destroys any shield that an invader is overlapping. */
     private void checkVsShields(GameState state) {
-        List<Shield>  shields  = state.getShields();
-        List<Invader> invaders = state.getInvaders();
+        List<Shield> shields = state.getShields();
+        List<spaceinvaders.entities.Invader> invaders = state.getInvaders();
         if (invaders.isEmpty()) return;
 
         ArrayList<Shield> toRemove = null;
@@ -186,7 +188,7 @@ public final class InvaderBullet implements ActorSystem, CollisionHandler {
             for (int i = 0, n = shields.size(); i < n; i++) {
                 Shield s = shields.get(i);
                 Rectangle sr = shieldPool.a(s.getX(), s.getY(), s.getWidth(), s.getHeight());
-                for (Invader inv : invaders) {
+                for (spaceinvaders.entities.Invader inv : invaders) {
                     int sz = inv.getSize();
                     Rectangle ir = shieldPool.b(inv.getX(), inv.getY(), sz, sz);
                     if (sr.intersects(ir)) {
@@ -202,10 +204,10 @@ public final class InvaderBullet implements ActorSystem, CollisionHandler {
 
     /**
      * OCP adapter: exposes {@link #checkVsShields(GameState)} as a standalone
-     * {@link CollisionHandler} so the StructureCollision-Thread can register it
-     * independently of the vs-shooter pass that runs on EntityCollision-Thread.
+     * {@link CollisionHandler} so StructureCollision-Thread can register it
+     * independently of the vs-shooter pass on EntityCollision-Thread.
      * Adding a new invader collision rule follows the same pattern — a new method
-     * here plus a new adapter method — without touching either thread class.
+     * here plus a new adapter — without touching either thread class.
      */
     public CollisionHandler shieldHandler() {
         return this::checkVsShields;

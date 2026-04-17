@@ -33,6 +33,7 @@ public final class EnemyBulletVsShooterHandler implements CollisionHandler {
             Rectangle br = pool.b(b.getX() - 3, b.getY(), 6, 10);
             if (shooterRect.intersects(br)) {
                 state.loseLife();
+                state.triggerScreenShake(300);
                 if (toRemove == null) toRemove = new ArrayList<>(2);
                 toRemove.add(b);
             }

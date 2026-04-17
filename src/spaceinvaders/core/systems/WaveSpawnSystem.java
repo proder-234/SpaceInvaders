@@ -7,6 +7,12 @@ import spaceinvaders.entities.Shield;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * WaveSpawnSystem — spawns the next wave grid when the fleet is cleared.
+ * Includes all 5 invader types (GRUNT, SOLDIER, ELITE, PHANTOM, TITAN)
+ * assigned by row position. Shields only spawn on wave 1 and only when
+ * power-up drops are enabled (i.e. not in Classic mode).
+ */
 public final class WaveSpawnSystem implements ActorSystem {
 
     private static final int GRID_COLS    = 8;
@@ -24,11 +30,14 @@ public final class WaveSpawnSystem implements ActorSystem {
         state.rwLock.writeLock().lock();
         try {
             if (!state.getInvaders().isEmpty()) return;
+
             state.incrementWave();
             state.triggerWaveAnnouncement(state.getWave());
+
             List<spaceinvaders.entities.EnemyBullet> eb = state.getEnemyBullets();
             synchronized (eb) { eb.clear(); }
             state.setInvaderDirection(1);
+
             if (state.getWave() == 1 && state.isPowerUpDropsEnabled()) spawnShields(state);
             spawnWaveInvaders(state);
         } finally {
@@ -59,7 +68,7 @@ public final class WaveSpawnSystem implements ActorSystem {
         synchronized (shields) {
             shields.clear();
             int shieldY = state.getPanelHeight() - state.getShooterHeight() - 100;
-            int panelW  = state.getPanelWidth();
+            int panelW = state.getPanelWidth();
             for (int i = 0; i < SHIELD_COUNT; i++) {
                 int slotX = (panelW / (SHIELD_COUNT + 1)) * (i + 1) - SHIELD_WIDTH / 2;
                 shields.add(new Shield(slotX, shieldY, SHIELD_WIDTH, SHIELD_HEIGHT));

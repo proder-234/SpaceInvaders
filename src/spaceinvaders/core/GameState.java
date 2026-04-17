@@ -132,8 +132,8 @@ public class GameState {
             new spaceinvaders.core.systems.PlayerBullet(
                     new spaceinvaders.core.systems.PowerUp());  // drop policy only
 
-    private final spaceinvaders.core.systems.InvaderBullet invaderBulletSystem =
-            new spaceinvaders.core.systems.InvaderBullet();
+    private final spaceinvaders.core.systems.Invader invaderBulletSystem =
+            new spaceinvaders.core.systems.Invader();
 
     private final spaceinvaders.core.systems.EnemyBullet enemyBulletSystem =
             new spaceinvaders.core.systems.EnemyBullet();
@@ -142,7 +142,7 @@ public class GameState {
             new spaceinvaders.core.systems.PowerUp();
 
     public spaceinvaders.core.systems.PlayerBullet  getPlayerBulletSystem()  { return playerBulletSystem; }
-    public spaceinvaders.core.systems.InvaderBullet getInvaderBulletSystem() { return invaderBulletSystem; }
+    public spaceinvaders.core.systems.Invader getInvaderBulletSystem() { return invaderBulletSystem; }
     public spaceinvaders.core.systems.EnemyBullet   getEnemyBulletSystem()   { return enemyBulletSystem; }
     public spaceinvaders.core.systems.PowerUp        getPowerUpSystem()       { return powerUpSystem; }
 

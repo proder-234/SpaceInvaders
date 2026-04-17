@@ -1,7 +1,9 @@
 package spaceinvaders.core.systems;
 
 import spaceinvaders.core.GameState;
-import spaceinvaders.entities.*;
+import spaceinvaders.entities.Bullet;
+import spaceinvaders.entities.Explosion;
+import spaceinvaders.entities.Shield;
 
 import java.awt.Rectangle;
 import java.util.*;
@@ -74,7 +76,7 @@ public final class PlayerBullet implements ActorSystem, CollisionHandler {
 
     public void checkVsInvaders(GameState state) {
         List<Bullet>  bullets  = state.getBullets();
-        List<Invader> invaders = state.getInvaders();
+        List<spaceinvaders.entities.Invader> invaders = state.getInvaders();
         if (invaders.isEmpty()) return;
 
         synchronized (bullets) {
@@ -84,7 +86,7 @@ public final class PlayerBullet implements ActorSystem, CollisionHandler {
         }
 
         Set<Bullet>  bulletsToRemove  = null;
-        Set<Invader> invadersToRemove = null;
+        Set<spaceinvaders.entities.Invader> invadersToRemove = null;
 
         for (int i = 0, n = invaderBulletScratch.size(); i < n; i++) {
             Bullet b = invaderBulletScratch.get(i);
@@ -92,7 +94,7 @@ public final class PlayerBullet implements ActorSystem, CollisionHandler {
 
             Rectangle bRect = invaderPool.a(b.getX() - 5, b.getY(), 10, 10);
 
-            for (Invader inv : invaders) {
+            for (spaceinvaders.entities.Invader inv : invaders) {
                 if (invadersToRemove != null && invadersToRemove.contains(inv)) continue;
                 int sz = inv.getSize();
                 Rectangle iRect = invaderPool.b(inv.getX(), inv.getY(), sz, sz);
