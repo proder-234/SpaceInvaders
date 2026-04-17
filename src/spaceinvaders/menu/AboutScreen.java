@@ -1,5 +1,4 @@
 package spaceinvaders.menu;
-
 import spaceinvaders.core.GameState;
 import java.awt.*;
 
