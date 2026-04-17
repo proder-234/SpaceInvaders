@@ -1,6 +1,10 @@
 package spaceinvaders.util;
 
 import javax.swing.*;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.net.MalformedURLException;
+import java.net.URISyntaxException;
 
 public class GameExceptions {
     public static void showErrorDialog(String message) {
@@ -35,5 +39,66 @@ public class GameExceptions {
             SwingUtilities.invokeLater(() ->
                 JOptionPane.showMessageDialog(null, message, title, JOptionPane.ERROR_MESSAGE));
         }
+    }
+
+                //Image loading exceptions
+    public static void handleDefaultImageLoadFailure(String imageType, IOException e) {
+        log("IMAGE", "Default " + imageType + " image could not be loaded", e);
+        showDialog("Image Error",
+                "Could not load the default " + imageType + " image.\n\n"
+                + "The game will continue but the sprite may be missing.\n"
+                + detail(e));
+    }
+
+    public static void handleImageUrlInvalid(String url) {
+        log("IMAGE", "URL does not point to a valid image: " + url, null);
+        showDialog("Invalid Image URL",
+                "The URL does not point to a recognised image:\n"
+                + url + "\n\n"
+                + "Supported formats: PNG, JPG, GIF, BMP.\n"
+                + "The previous image has been kept.");
+    }
+
+    public static void handleImageUrlSyntaxError(String url, URISyntaxException e) {
+        log("IMAGE", "Bad URL syntax: " + url, e);
+        showDialog("Invalid URL",
+                "The URL you entered is not valid:\n"
+                + url + "\n\n"
+                + "Make sure it starts with http:// or https://\n"
+                + detail(e));
+    }
+
+    public static void handleImageMalformedUrl(String url, MalformedURLException e) {
+        log("IMAGE", "Malformed URL: " + url, e);
+        showDialog("Malformed URL",
+                "The URL you entered could not be parsed:\n"
+                + url + "\n\n"
+                + detail(e));
+    }
+
+    public static void handleImageFileReadFailure(String path, IOException e) {
+        log("IMAGE", "Cannot read image file: " + path, e);
+        showDialog("Image File Error",
+                "Could not read the image file:\n"
+                + path + "\n\n"
+                + "Make sure the file is a valid PNG, JPG, GIF or BMP.\n"
+                + detail(e));
+    }
+
+    public static void handleImageFileNotFound(FileNotFoundException e) {
+        log("IMAGE", "Image file not found", e);
+        showDialog("File Not Found",
+                "The file could not be found:\n\n"
+                + e.getMessage() + "\n\n"
+                + "Please check the path and try again.");
+    }
+
+    public static void handleImageUrlLoadFailure(String url, IOException e) {
+        log("IMAGE", "Failed to load image from URL: " + url, e);
+        showDialog("Image Download Failed",
+                "Could not load the image from:\n"
+                + url + "\n\n"
+                + "Check your internet connection or try a different URL.\n"
+                + detail(e));
     }
 }
