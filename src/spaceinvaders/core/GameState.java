@@ -18,6 +18,53 @@ public class GameState {
     private final Object stateLock = new Object();
     public Object getLock() { return stateLock; }
 
+    private final CopyOnWriteArrayList<Invader> invaders = new CopyOnWriteArrayList<>();
+    private final List<Bullet> bullets = Collections.synchronizedList(new ArrayList<>());
+    private final List<EnemyBullet> enemyBullets = Collections.synchronizedList(new ArrayList<>());
+    private final List<Shield> shields = Collections.synchronizedList(new ArrayList<>());
+    private final CopyOnWriteArrayList<Explosion> explosions = new CopyOnWriteArrayList<>();
+    private final CopyOnWriteArrayList<PowerUp> powerUps = new CopyOnWriteArrayList<>();
+
+    private final AtomicInteger shooterX = new AtomicInteger(200);
+    private volatile int shooterWidth = 60;
+    private volatile int shooterHeight = 72;
+    private volatile boolean moveLeft;
+    private volatile boolean moveRight;
+    private volatile boolean spaceHeld;
+    private volatile boolean paused = false;
+    private volatile Screen screen = Screen.TITLE;
+    private volatile GameMode mode = GameMode.CLUSTERS;
+    private volatile Runnable onModeChanged = null;
+
+    private final AtomicInteger score = new AtomicInteger(0);
+    private final AtomicInteger lives = new AtomicInteger(3);
+    private final AtomicInteger wave = new AtomicInteger(0);
+    private final AtomicInteger invaderDirection = new AtomicInteger(1);
+
+    private volatile int panelWidth = 600;
+    private volatile int panelHeight = 700;
+    private volatile long rapidFireEndTime = 0;
+    private volatile boolean powerUpDropsEnabled = true;
+    private volatile boolean powerUpRapidFireEnabled = true;
+    private volatile boolean powerUpExtraLifeEnabled = true;
+    private volatile boolean powerUpShieldRepairEnabled = true;
+    private volatile boolean screenShakeEnabled = true;
+    private final AtomicLong screenShakeEndTime = new AtomicLong(0);
+    private volatile long waveAnnouncementStartTime = 0;
+    private volatile int announcedWave = 0;
+    private volatile boolean wavesEnabled = true;
+    private volatile boolean enemyFireEnabled = true;
+    private volatile boolean livesEnabled = true;
+    private volatile Difficulty difficulty = Difficulty.NORMAL;
+    private volatile BulletStyle bulletStyle = BulletStyle.TRIANGLE;
+    private volatile boolean useInvaderImage = false;
+    private volatile Image shooterImage;
+    private volatile Image invaderImage;
+    private volatile Image bulletImage;
+    private volatile boolean scoreSubmitted = false;
+    private final Random random = new Random();
+    private final HighScoreManager highScoreManager = new HighScoreManager();
+
     public enum Difficulty {
         EASY("Easy", 0.5, 0.7, 0.8, 3, 20),
         NORMAL("Normal", 1.0, 1.0, 1.0, 3, 15),
@@ -45,7 +92,6 @@ public class GameState {
     }
 
     public enum Screen { TITLE, DIFFICULTY, PLAYING, ABOUT }
-
     public enum GameMode {
         CLASSIC("Classic"), CLUSTERS("Clusters");
         private final String label;
@@ -53,5 +99,11 @@ public class GameState {
         public String getLabel() { return label; }
     }
 
-    public Screen getScreen() { return Screen.TITLE; }
+    public CopyOnWriteArrayList<Invader> getInvaders() { return invaders; }
+    public List<Bullet> getBullets() { return bullets; }
+    public List<EnemyBullet> getEnemyBullets() { return enemyBullets; }
+    public List<Shield> getShields() { return shields; }
+    public CopyOnWriteArrayList<Explosion> getExplosions() { return explosions; }
+    public CopyOnWriteArrayList<PowerUp> getPowerUps() { return powerUps; }
+    public Screen getScreen() { return screen; }
 }
