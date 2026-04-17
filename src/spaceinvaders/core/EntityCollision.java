@@ -1,5 +1,4 @@
 package spaceinvaders.core;
-
 import spaceinvaders.core.systems.*;
 
 import java.util.ArrayList;

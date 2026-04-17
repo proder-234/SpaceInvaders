@@ -430,7 +430,6 @@ public class GameState {
 
     /** Which UI screen the game is currently showing. */
     public enum Screen { TITLE, DIFFICULTY, PLAYING, ABOUT }
-
     /**
      * Gameplay mode. CLASSIC = original vertical-falling invaders, no lives,
      * no high-score, reduced menu. CLUSTERS = full wave-based experience.

@@ -8,6 +8,8 @@ import java.net.URISyntaxException;
 import javax.imageio.ImageIO;
 import javax.swing.*;
 
+import spaceinvaders.util.GameExceptions;
+
 public class ImageSelection {
     private Image shooterImage;
     private Image invaderImage;

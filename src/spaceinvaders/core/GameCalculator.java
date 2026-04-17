@@ -1,7 +1,7 @@
-package spaceinvaders;
+package spaceinvaders.core;
 
-import spaceinvaders.characters.Bullet;
-import spaceinvaders.characters.Invader;
+import spaceinvaders.entities.Bullet;
+import spaceinvaders.entities.Invader;
 
 import java.awt.*;
 import java.util.Iterator;
@@ -57,19 +57,24 @@ public class GameCalculator extends Thread {
     }
 
     private void updateShooterPosition() {
-        synchronized (game) {
-            int shooter_X_Coordinate = game.getShooter_X_Coordinate();
-            int shooter_Width = game.getShooterWidth();
-            
-            // Move shooter left or right
-            if (game.moveLeft && shooter_X_Coordinate > 0) {
-                game.setShooter_X_Coordinate(shooter_X_Coordinate - 5);
-            }
-            if (game.moveRight && shooter_X_Coordinate < game.getWidth() - shooter_Width) {
-                game.setShooter_X_Coordinate(shooter_X_Coordinate + 5);
-            }
+    synchronized (game) {
+        int shooter_X_Coordinate = game.getShooter_X_Coordinate();
+        int shooter_Width = game.getShooterWidth();
+        
+        // Get the current movement state from the GameState object
+        GameState state = game.getGameState();
+        
+        // Move shooter left
+        if (state.isMoveLeft() && shooter_X_Coordinate > 0) {
+            game.setShooter_X_Coordinate(shooter_X_Coordinate - 5);
+        }
+        
+        // Move shooter right (ensuring it stays within panel bounds)
+        if (state.isMoveRight() && shooter_X_Coordinate < game.getWidth() - shooter_Width) {
+            game.setShooter_X_Coordinate(shooter_X_Coordinate + 5);
         }
     }
+}
 
     private void spawnNewInvaders() {
         synchronized (game) {

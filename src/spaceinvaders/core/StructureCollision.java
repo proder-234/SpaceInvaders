@@ -60,6 +60,5 @@ public class StructureCollision extends Thread {
             }
         }
     }
-
     public void stopThread() { running = false; }
 }

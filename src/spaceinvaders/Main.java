@@ -1,6 +1,9 @@
 package spaceinvaders;
 
 import javax.swing.JFrame;
+
+import spaceinvaders.core.SpaceInvadersUI;
+
 import javax.swing.*;
 
 
