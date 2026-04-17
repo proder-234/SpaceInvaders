@@ -209,5 +209,13 @@ public class GameState {
     public void    setPowerUpDropsEnabled(boolean enabled) { powerUpDropsEnabled = enabled; }
     public boolean isScoreSubmitted()             { return scoreSubmitted; }
     public void    activateRapidFire(long durationMs) { rapidFireEndTime = System.currentTimeMillis() + durationMs; }
-
+     // Score submission
+    public void submitFinalScore() {
+        if (mode == GameMode.CLASSIC) return;
+        if (!scoreSubmitted) {
+            scoreSubmitted = true;
+            int finalScore = score.get();
+            new Thread(() -> highScoreManager.submit(finalScore), "Score-Persistence-Thread").start();
+        }
+    }
 }
