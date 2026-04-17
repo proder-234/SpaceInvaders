@@ -128,4 +128,21 @@ public class GameExceptions {
                 + e.getMessage() + "\n\n"
                 + "Please check the path and try again.");
     }
+
+            //High score exceptions
+    public static void handleHighScoreLoadFailure(IOException e) {
+        log("SCORES", "Cannot load high scores", e);
+        showDialog("High Scores Unavailable",
+                "Your saved high scores could not be loaded.\n\n"
+                + "The leaderboard will start fresh this session.\n"
+                + detail(e));
+    }
+
+    public static void handleHighScoreSaveFailure(IOException e) {
+        log("SCORES", "Cannot save high scores", e);
+        showDialog("Could Not Save Score",
+                "Your score could not be saved to disk.\n\n"
+                + "The leaderboard will not be updated this session.\n"
+                + detail(e));
+    }
 }
