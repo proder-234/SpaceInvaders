@@ -101,4 +101,31 @@ public class GameExceptions {
                 + "Check your internet connection or try a different URL.\n"
                 + detail(e));
     }
+
+            //Audio loading exceptions
+    public static void handleAudioUrlInvalid(String input) {
+        log("AUDIO", "Invalid or unsupported audio URL: " + input, null);
+        showDialog("Invalid Audio URL",
+                "The URL or content is not a supported audio format:\n"
+                + input + "\n\n"
+                + "Supported formats: WAV, AIFF, AU.\n"
+                + "The previous audio has been kept.");
+    }
+
+    public static void handleAudioFileInvalid(String input) {
+        log("AUDIO", "Unsupported or invalid audio file: " + input, null);
+        showDialog("Unsupported Audio File",
+                "The file is not a supported audio format:\n"
+                + input + "\n\n"
+                + "Please use a WAV file (PCM, 8-bit or 16-bit).\n"
+                + "The previous audio has been kept.");
+    }
+
+    public static void handleAudioFileNotFound(FileNotFoundException e) {
+        log("AUDIO", "Audio file not found", e);
+        showDialog("Audio File Not Found",
+                "The audio file could not be found:\n\n"
+                + e.getMessage() + "\n\n"
+                + "Please check the path and try again.");
+    }
 }
