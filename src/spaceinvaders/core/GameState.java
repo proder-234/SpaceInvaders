@@ -1,5 +1,7 @@
 package spaceinvaders.core;
 
+import spaceinvaders.core.GameState.GameMode;
+import spaceinvaders.core.GameState.Screen;
 import spaceinvaders.entities.*;
 import spaceinvaders.util.HighScoreManager;
 
@@ -99,11 +101,90 @@ public class GameState {
         public String getLabel() { return label; }
     }
 
+        // Entity accessors
     public CopyOnWriteArrayList<Invader> getInvaders() { return invaders; }
     public List<Bullet> getBullets() { return bullets; }
     public List<EnemyBullet> getEnemyBullets() { return enemyBullets; }
     public List<Shield> getShields() { return shields; }
     public CopyOnWriteArrayList<Explosion> getExplosions() { return explosions; }
     public CopyOnWriteArrayList<PowerUp> getPowerUps() { return powerUps; }
-    public Screen getScreen() { return screen; }
+    public Screen getScreen() { return screen; };
+
+    // Shooter
+    public int  getShooterX()              { return shooterX.get(); }
+    public void setShooterX(int x)         { shooterX.set(x); }
+    public int  getShooterWidth()          { return shooterWidth; }
+    public int  getShooterHeight()         { return shooterHeight; }
+    public boolean isMoveLeft()            { return moveLeft; }
+    public void    setMoveLeft(boolean v)  { moveLeft = v; }
+    public boolean isMoveRight()           { return moveRight; }
+    public void setMoveRight(boolean v)    { moveRight = v; }
+    public boolean isSpaceHeld()           { return spaceHeld; }
+    public void    setSpaceHeld(boolean v) { spaceHeld = v; }
+
+    // Score / lives / wave
+    public int  getScore()  { return score.get(); }
+    public void addScore(int pts) { score.addAndGet(pts); }
+    public void resetScore() { score.set(0); }
+    public int  getLives()   { return lives.get(); }
+    public void addLife()    { lives.incrementAndGet(); }
+    public boolean isAlive() { return lives.get() > 0; }
+    public int  getWave()    { return wave.get(); }
+    public void setWave(int w) { wave.set(w); }
+    public void incrementWave() { wave.incrementAndGet(); }
+    public int  getInvaderDirection()     { return invaderDirection.get(); }
+    public void setInvaderDirection(int d){ invaderDirection.set(d); }
+    public void flipInvaderDirection()    { invaderDirection.updateAndGet(d -> -d); }
+
+    // Panel
+    public int  getPanelWidth()  { return panelWidth; }
+    public void setPanelWidth(int w) { panelWidth = w; }
+    public int  getPanelHeight() { return panelHeight; }
+    public void setPanelHeight(int h) { panelHeight = h; }
+
+    // Pause / screen
+    public boolean isPaused()    { return paused; }
+    public void togglePause()    { paused = !paused; }
+    public boolean isInTitleScreen()      { return screen == Screen.TITLE; }
+    public boolean isInDifficultyScreen() { return screen == Screen.DIFFICULTY; }
+    public boolean isPlaying()            { return screen == Screen.PLAYING; }
+    public boolean isInAboutScreen()      { return screen == Screen.ABOUT; }
+    public void    setScreen(Screen s)    { screen = s; }
+    public void startGame()          { screen = Screen.PLAYING; }
+    public void gotoTitleScreen()    { screen = Screen.TITLE; }
+    public void gotoDifficultyScreen() { screen = Screen.DIFFICULTY; }
+    public void gotoAboutScreen()    { screen = Screen.ABOUT; }
+
+    // Mode
+    public GameMode getMode() { return mode; }
+
+    // RNG / high score
+    public Random          getRandom()         { return random; }
+    public HighScoreManager getHighScoreManager() { return highScoreManager; }
+    public int getHighScore() { return highScoreManager.getHighScore(); }
+
+    public void loseLife()      { lives.decrementAndGet(); }
+    public void restartGame()   { reset(); startGame(); }
+
+    public void reset() {
+        rwLock.writeLock().lock();
+        try {
+            invaders.clear();
+            synchronized (bullets)      { bullets.clear(); }
+            synchronized (enemyBullets) { enemyBullets.clear(); }
+            synchronized (shields)      { shields.clear(); }
+            explosions.clear();
+            powerUps.clear();
+            shooterX.set(200);
+            moveLeft = false; moveRight = false; spaceHeld = false;
+            score.set(0);
+            lives.set(3);
+            wave.set(0);
+            invaderDirection.set(1);
+            paused = false;
+            screen = Screen.TITLE;
+        } finally {
+            rwLock.writeLock().unlock();
+        }
+    }
 }
