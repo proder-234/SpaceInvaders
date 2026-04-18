@@ -6,7 +6,14 @@ import spaceinvaders.util.GameExceptions;
 import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.net.HttpURLConnection;
+import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URISyntaxException;
 
 /**
  * Menu for selecting the invader skin.
@@ -28,6 +35,9 @@ public class InvaderImageMenu extends JMenu {
         add(createFrogItem());
         add(createSpriteSetItem());
         add(createBundledInvaderItem());
+
+        addSeparator();
+        add(createCustomItem());
     }
 
     private JMenuItem createScoutItem() {
@@ -58,6 +68,82 @@ public class InvaderImageMenu extends JMenu {
         JMenuItem item = new JMenuItem("Default");
         item.addActionListener(e -> loadBundledInvaderImage());
         return item;
+    }
+
+    private JMenuItem createCustomItem() {
+        JMenuItem item = new JMenuItem("Custom Image");
+        item.addActionListener(e -> {
+            String input = JOptionPane.showInputDialog(null,
+                    "Enter file path or URL for invader image:");
+            if (input == null || input.trim().isEmpty()) return;
+            loadCustomImage(input.trim());
+        });
+        return item;
+    }
+
+    private void loadCustomImage(String input) {
+        try {
+            BufferedImage raw;
+            if (input.startsWith("http://") || input.startsWith("https://")) {
+                URI uri = new URI(input);
+                HttpURLConnection conn = (HttpURLConnection) uri.toURL().openConnection();
+                conn.setRequestProperty("User-Agent", "Mozilla/5.0 (compatible; SpaceInvaders/1.0)");
+                conn.setConnectTimeout(5000);
+                conn.setReadTimeout(5000);
+
+                try (var stream = conn.getInputStream()) {
+                    raw = ImageIO.read(stream);
+                }
+
+                if (raw == null) {
+                    GameExceptions.handleImageUrlInvalid(input);
+                    return;
+                }
+            } else {
+                File file = new File(input);
+                if (!file.exists()) throw new FileNotFoundException("File not found: " + input);
+                raw = ImageIO.read(file);
+                if (raw == null) {
+                    GameExceptions.handleImageFileReadFailure(input,
+                            new IOException("File decoded as null — not a recognised image format"));
+                    return;
+                }
+            }
+
+            state.setInvaderImage(scaleToInvaderSize(raw));
+            state.setUseInvaderImage(true);
+
+        } catch (URISyntaxException ex) {
+            GameExceptions.handleImageUrlSyntaxError(input, ex);
+        } catch (MalformedURLException ex) {
+            GameExceptions.handleImageMalformedUrl(input, ex);
+        } catch (FileNotFoundException ex) {
+            GameExceptions.handleImageFileNotFound(ex);
+        } catch (IOException ex) {
+            if (input.startsWith("http")) {
+                GameExceptions.handleImageUrlLoadFailure(input, ex);
+            } else {
+                GameExceptions.handleImageFileReadFailure(input, ex);
+            }
+        } catch (Exception ex) {
+            GameExceptions.handleUnexpectedGameError("Custom Invader Image", ex);
+        }
+    }
+
+    /** Scales the raw image to the standard invader tile size. */
+    private BufferedImage scaleToInvaderSize(BufferedImage src) {
+        int s = SKIN_SIZE;
+        BufferedImage res = new BufferedImage(s, s, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = res.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+                RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        double scale = Math.min((double) s / src.getWidth(),
+                                (double) s / src.getHeight()) * 0.9;
+        int nw = (int) (src.getWidth()  * scale);
+        int nh = (int) (src.getHeight() * scale);
+        g.drawImage(src, (s - nw) / 2, (s - nh) / 2, nw, nh, null);
+        g.dispose();
+        return res;
     }
 
     private Image generateScoutImage(Color tint) {
